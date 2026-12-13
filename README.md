@@ -26,7 +26,8 @@ The following versions of MySqlConnector, EF Core, .NET (Core), .NET Standard an
 
 Release | Branch                                                                                           | MySqlConnector     | EF Core | .NET (Core) | .NET Standard | .NET Framework
 --- |--------------------------------------------------------------------------------------------------|--------------------|:-------:|:-----------:| :---: | :---:
-[11.0.0](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/11.0.0) | [master](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/master)       | >= 3.0.0           |  11.0.x  |    11.0+     | - | -
+[11.0.1](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/11.0.1) | [master](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/master)       | >= 3.0.0           |  11.0.1–11.0.999  |    11.0+     | - | -
+[11.0.0](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/11.0.0) | [v11.0.0](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/v11.0.0)       | >= 3.0.0           |  11.0.x  |    11.0+     | - | -
 [11.0.0-preview.1](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/11.0.0-preview.1) | [v11.0.0-preview.1](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/v11.0.0-preview.1)       | >= 2.5.0           |  11.0.x  |    11.0+     | - | -
 [10.0.14](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/10.0.14) | [v10.0.14](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/v10.0.14)       | >= 2.6.2           |  10.0.14–10.0.999  |    10.0+     | - | -
 [10.0.13](https://www.nuget.org/packages/Microting.EntityFrameworkCore.MySql/10.0.13) | [v10.0.13](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/tree/v10.0.13)       | >= 2.5.0           |  10.0.x  |    10.0+     | - | -
@@ -99,6 +100,7 @@ Currently tested versions are:
 
 Milestone | Status   | Release Date
 ----------|----------|-------------
+11.0.1 | Released | 2026-12-13
 11.0.0 | Released | 2026-11-17
 10.0.14 | Released | 2026-10-29
 10.0.13 | Released | 2026-10-15
@@ -144,7 +146,7 @@ All `.pdb` files use Source Link.
 Ensure that your `.csproj` file contains the following reference:
 
 ```xml
-<PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
+<PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.1" />
 ```
 
 ### 2. Services Configuration
