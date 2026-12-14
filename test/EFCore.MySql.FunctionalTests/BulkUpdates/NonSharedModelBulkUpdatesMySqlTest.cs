@@ -245,7 +245,7 @@ SET `b`.`ComplexThing_Prop1` = @p
     // of that name (`s`.`GroupId` = `GroupId` becomes `s`.`GroupId` = `s`.`GroupId`) and the predicate is no longer correlated.
     // Every query below is expected to delete exactly the logs of group 1 (3 of 5 rows), or the logs of groups 2 and 3 for `!Any`.
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_Any_correlated_subquery_OrderBy_Take(bool async)
@@ -272,7 +272,7 @@ LIMIT @p
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_Any_correlated_subquery_Take(bool async)
@@ -297,7 +297,7 @@ LIMIT @p
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_Any_correlated_subquery_OrderBy(bool async)
@@ -320,7 +320,7 @@ ORDER BY `Id`
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_not_Any_correlated_subquery_OrderBy_Take(bool async)
@@ -347,7 +347,7 @@ LIMIT @p
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_nested_Any_correlated_subquery_OrderBy_Take(bool async)
@@ -378,7 +378,7 @@ LIMIT @p
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_Any_correlated_subquery_with_distinct_column_name_OrderBy_Take(bool async)
@@ -406,7 +406,7 @@ LIMIT @p
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_Contains_subquery_OrderBy_Take(bool async)
@@ -434,7 +434,7 @@ LIMIT @p
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Delete_Where_Any_correlated_subquery(bool async)
@@ -455,13 +455,13 @@ WHERE EXISTS (
 """);
     }
 
-    [ConditionalTheory]
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task Update_Where_Any_correlated_subquery(bool async)
     {
         var contextFactory = await InitializeDeleteWithCorrelatedSubqueryAsync();
-        await using var context = contextFactory.CreateContext();
+        await using var context = contextFactory.CreateDbContext();
 
         TestSqlLoggerFactory.Clear();
 
@@ -495,7 +495,7 @@ WHERE EXISTS (
         string expectedSql)
     {
         var contextFactory = await InitializeDeleteWithCorrelatedSubqueryAsync();
-        await using var context = contextFactory.CreateContext();
+        await using var context = contextFactory.CreateDbContext();
 
         TestSqlLoggerFactory.Clear();
 
@@ -515,7 +515,7 @@ WHERE EXISTS (
     }
 
     private Task<ContextFactory<DeleteWithCorrelatedSubqueryContext>> InitializeDeleteWithCorrelatedSubqueryAsync()
-        => InitializeAsync<DeleteWithCorrelatedSubqueryContext>(
+        => InitializeNonSharedTest<DeleteWithCorrelatedSubqueryContext>(
             // One of the tests takes without ordering on purpose: it is the shape that drops the alias without an ORDER BY.
             onConfiguring: options => options.ConfigureWarnings(w => w.Ignore(CoreEventId.RowLimitingOperationWithoutOrderByWarning)),
             seed: async context =>
