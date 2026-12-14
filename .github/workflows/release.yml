@@ -16,7 +16,33 @@ env:
   skipAllTests: false
   skipWindowsTests: false
 jobs:
+  VerifyVersion:
+    # The package version comes from Version.props, not from the tag. Fail before the test matrix if the two differ,
+    # otherwise the release would re-pack the previous version and `--skip-duplicate` would silently skip the push.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Compare tag with Version.props
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          # Version.props needs no SDK to evaluate. Its VersionSuffix logic is the one `dotnet pack` uses below.
+          evaluate() { dotnet msbuild Version.props -getProperty:"$1" -p:Configuration=Release -p:OfficialVersion="$tag_version"; }
+          package_version="$(evaluate VersionPrefix)"
+          suffix="$(evaluate VersionSuffix)"
+          if [ -n "$suffix" ]; then package_version="$package_version-$suffix"; fi
+          echo "Tag version:     $tag_version"
+          echo "Package version: $package_version"
+          if [ "$package_version" != "$tag_version" ]; then
+            echo "::error file=Version.props::Tag v$tag_version does not match the package version $package_version from Version.props. Bump Version.props before tagging."
+            exit 1
+          fi
   BuildAndTest:
+    needs: VerifyVersion
     strategy:
       fail-fast: false
       matrix:
@@ -581,6 +607,25 @@ jobs:
               }
             }
           }
+      - name: Verify package versions
+        env:
+          VERSION: ${{ steps.get_version.outputs.VERSION }}
+        run: |
+          version="$VERSION"
+          missing=0
+          for project in src/*/*.csproj; do
+            package="nupkgs/Release/default/$(dotnet msbuild "$project" -getProperty:PackageId).$version.nupkg"
+            if [ -f "$package" ]; then
+              echo "Found $package"
+            else
+              echo "::error::Expected package not found: $package"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            ls nupkgs/Release/default
+            exit 1
+          fi
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -601,7 +646,47 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nupkgs
+          path: nupkgs
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          packages=(nupkgs/Release/default/*.nupkg)
+
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists (re-run), updating its packages."
+            gh release upload "$tag" "${packages[@]}" --clobber
+            exit 0
+          fi
+
+          # Version tags, newest first. `versionsort.suffix=-` sorts `v11.0.0-preview.1` before `v11.0.0`.
+          tags=$(git -c versionsort.suffix=- tag --list 'v*.*.*' --sort=-v:refname)
+          args=(--verify-tag --title "$tag" --generate-notes)
+
+          if [[ "$tag" == *-* ]]; then
+            # Prerelease: notes since the previous tag of any kind, never marked as the latest release.
+            candidates="$tags"
+            args+=(--prerelease)
+          else
+            # Stable: notes since the previous stable release, so they also cover the changes from its previews.
+            candidates=$(grep -v -- - <<< "$tags" || true)
+            # Only the highest stable version becomes "Latest": a servicing release of an older line must not take it over.
+            if [ "$(head -n1 <<< "$candidates")" = "$tag" ]; then args+=(--latest); else args+=(--latest=false); fi
+          fi
+
+          previous=$(awk -v t="$tag" 'found { print; exit } $0 == t { found = 1 }' <<< "$candidates")
+          if [ -n "$previous" ]; then
+            echo "Generating notes from $previous to $tag."
+            args+=(--notes-start-tag "$previous")
+          fi
+
+          gh release create "$tag" "${args[@]}" "${packages[@]}"

@@ -10,7 +10,7 @@
       We also used alpha/beta/silver release types in the past, but they mix poorly with the ones above when orderend according to SemVer2
       rules.
     -->
-    <VersionPrefix>11.0.0</VersionPrefix>
+    <VersionPrefix>11.0.1</VersionPrefix>
     <PreReleaseVersionLabel></PreReleaseVersionLabel>
     <PreReleaseVersionIteration></PreReleaseVersionIteration>
 
