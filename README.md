@@ -100,7 +100,7 @@ Currently tested versions are:
 
 Milestone | Status   | Release Date
 ----------|----------|-------------
-11.0.1 | Released | 2026-12-13
+[11.0.1](https://github.com/microting/Pomelo.EntityFrameworkCore.MySql/releases/tag/v11.0.1) | Released | 2026-12-14
 11.0.0 | Released | 2026-11-17
 10.0.14 | Released | 2026-10-29
 10.0.13 | Released | 2026-10-15
