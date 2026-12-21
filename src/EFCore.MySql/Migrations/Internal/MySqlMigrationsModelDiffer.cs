@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Internal;
@@ -34,13 +35,15 @@ namespace Pomelo.EntityFrameworkCore.MySql.Migrations.Internal
             IMigrationsAnnotationProvider migrationsAnnotationProvider,
             IRelationalAnnotationProvider relationalAnnotationProvider,
             IRowIdentityMapFactory rowIdentityMapFactory,
-            CommandBatchPreparerDependencies commandBatchPreparerDependencies)
+            CommandBatchPreparerDependencies commandBatchPreparerDependencies,
+            IDiagnosticsLogger<DbLoggerCategory.Migrations> logger)
             : base(
                 typeMappingSource,
                 migrationsAnnotationProvider,
                 relationalAnnotationProvider,
                 rowIdentityMapFactory,
-                commandBatchPreparerDependencies)
+                commandBatchPreparerDependencies,
+                logger)
         {
             AssertAllMigrationOperationProperties();
         }

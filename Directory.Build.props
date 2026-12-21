@@ -26,10 +26,10 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <PomeloTargetFramework>net8.0</PomeloTargetFramework>
-    <PomeloTestTargetFramework>net9.0</PomeloTestTargetFramework>
-    <EfCoreTargetFramework>net8.0</EfCoreTargetFramework>
-    <EfCoreTestTargetFramework>net9.0</EfCoreTestTargetFramework>
+    <PomeloTargetFramework>net12.0</PomeloTargetFramework>
+    <PomeloTestTargetFramework>net12.0</PomeloTestTargetFramework>
+    <EfCoreTargetFramework>net12.0</EfCoreTargetFramework>
+    <EfCoreTestTargetFramework>net12.0</EfCoreTestTargetFramework>
     <MySqlConnectorTargetFramework>net8.0</MySqlConnectorTargetFramework>
     <MySqlConnectorDependencyInjectionTargetFramework>net8.0</MySqlConnectorDependencyInjectionTargetFramework>
   </PropertyGroup>
