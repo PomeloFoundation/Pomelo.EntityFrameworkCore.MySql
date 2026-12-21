@@ -109,6 +109,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 .TryAdd<IUpdateSqlGenerator, MySqlUpdateSqlGenerator>()
                 .TryAdd<IModificationCommandFactory, MySqlModificationCommandFactory>()
                 .TryAdd<IModificationCommandBatchFactory, MySqlModificationCommandBatchFactory>()
+                .TryAdd<IBulkImporter, MySqlBulkImporter>()
                 .TryAdd<IValueGeneratorSelector, MySqlValueGeneratorSelector>()
                 .TryAdd<IRelationalConnection>(p => p.GetRequiredService<IMySqlRelationalConnection>())
                 .TryAdd<IMigrationsSqlGenerator, MySqlMigrationsSqlGenerator>()
