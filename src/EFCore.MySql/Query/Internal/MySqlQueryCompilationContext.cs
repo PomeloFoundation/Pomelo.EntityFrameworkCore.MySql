@@ -23,7 +23,7 @@ namespace Pomelo.EntityFrameworkCore.MySql.Query.Internal
             bool async,
             bool precompiling,
             IReadOnlySet<string> nonNullableReferenceTypeParameters)
-            : base(dependencies, relationalDependencies, async, precompiling, nonNullableReferenceTypeParameters)
+            : base(dependencies, relationalDependencies, async, precompiling)
         {
         }
 
