@@ -631,6 +631,7 @@ jobs:
         with:
           name: nupkgs
           path: nupkgs
+          retention-days: 2
       - name: NuGet login (OIDC trusted publishing)
         uses: NuGet/login@v1
         id: nuget-login

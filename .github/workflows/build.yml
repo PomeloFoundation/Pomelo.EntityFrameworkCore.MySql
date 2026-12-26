@@ -501,7 +501,7 @@ jobs:
         with:
           name: benchmark-results-${{ matrix.dbVersion }}-${{ matrix.os }}
           path: benchmark/EFCore.MySql.Benchmarks/BenchmarkDotNet.Artifacts/**/*
-          retention-days: 30
+          retention-days: 2
 
   AggregateBenchmarkResults:
     name: Aggregate Benchmark Results
@@ -545,7 +545,7 @@ jobs:
         with:
           name: benchmark-summary-documentation
           path: ./DatabaseVersions-Updated.md
-          retention-days: 30
+          retention-days: 2
 
       - name: Upload Summary Comment
         shell: pwsh
@@ -580,7 +580,7 @@ jobs:
         with:
           name: benchmark-summary
           path: ./benchmark-summary.md
-          retention-days: 30
+          retention-days: 2
   NuGet:
     needs: BuildAndTest
     if: (github.event_name == 'push' || github.event_name == 'release') && github.repository == 'PomeloFoundation/Pomelo.EntityFrameworkCore.MySql'
@@ -677,6 +677,7 @@ jobs:
         with:
           name: nupkgs
           path: nupkgs
+          retention-days: 2
       - name: "NuGet Push - AZDO Feed - Debug"
         if: ${{ env.pushToAzureArtifacts == 'true' }}
         working-directory: nupkgs

@@ -1,0 +1,40 @@
+# Deletes the between-job handoff artifacts (the per-shard benchmark results and the release nupkgs) once the run that made them has finished.
+# Every other artifact (test evidence) is left alone and expires after its retention-days.
+name: Delete run artifacts
+
+on:
+  workflow_run:
+    workflows: ["Build", "Version release"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            const handoff = run.name === 'Version release' ? /^nupkgs$/ : /^benchmark-results-/;
+            // A failed run keeps its handoffs, so "Re-run failed jobs" can still download them;
+            // they expire after their retention-days.
+            if (['failure', 'timed_out'].includes(run.conclusion)) {
+              core.info(`Kept the handoffs of ${run.name} run ${run.id} (${run.conclusion})`);
+              return;
+            }
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,
+              { owner, repo, run_id: run.id, per_page: 100 });
+            for (const artifact of artifacts.filter(({ name }) => handoff.test(name))) {
+              try {
+                await github.rest.actions.deleteArtifact({ owner, repo, artifact_id: artifact.id });
+                core.info(`Deleted ${artifact.name} (${artifact.id}) of ${run.name} run ${run.id}`);
+              } catch (error) {
+                // 404: already expired, or deleted by an earlier run of this workflow.
+                if (error.status !== 404) throw error;
+              }
+            }

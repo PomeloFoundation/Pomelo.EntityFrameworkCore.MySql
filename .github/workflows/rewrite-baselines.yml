@@ -97,3 +97,4 @@ jobs:
           name: baselines-patch-${{ strategy.job-index }}
           path: baselines.patch
           if-no-files-found: warn
+          retention-days: 2
